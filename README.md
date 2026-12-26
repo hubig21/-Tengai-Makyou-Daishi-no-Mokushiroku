@@ -4,6 +4,8 @@ A patch for the black-screen cutscenes in *Tengai Makyou: Daishi no Mokushiroku*
 
 修正《天外魔境 第四默示錄》（PSP，`ULJM-05106`）在 PS Vita Adrenaline 上過場動畫黑屏的問題。
 
+### 📦 [Download ｜ 下載 (v0.1)](https://github.com/hubig21/-Tengai-Makyou-Daishi-no-Mokushiroku/releases/tag/v0.1)
+
 **[English](#english)** ｜ **[繁體中文](#繁體中文)** ｜ **[SHA-1](#sha-1)**
 
 ---
@@ -29,6 +31,8 @@ On PS Vita Adrenaline, cutscenes play their audio but the screen stays black.
 | Simplified Chinese translation | ✅ Cutscenes display correctly on real hardware |
 | Traditional Chinese translation | ✅ Cutscenes display correctly on real hardware |
 | English translation | ❔ **Untested.** Should work in theory if the translation left the video code unchanged |
+
+Tested on Adrenaline 8.1.0 with the Japanese version: the unpatched game still shows a black screen; the patched game plays cutscenes correctly.
 
 > This patch targets the black cutscenes only. It does not claim to fix flickering or GePatch graphical artifacts during gameplay.
 
@@ -61,9 +65,9 @@ There is no PPF for the Japanese version, because it would have to contain the g
 
 ### Technical details
 
-The game places its movie buffer at `0x04374000`, inside the swizzled VRAM mirror that starts at `0x04200000`. Real PSP hardware reorders data accessed through this mirror. The likely explanation for the black screen is that the Vita's PSP emulator does not handle this the same way (not verified).
+The game places its movie buffer at `0x04374000`. This is inside the VRAM mirror that starts at `0x04200000`, where the hardware rearranges data on access to match the depth buffer layout. A real PSP reads back intact whatever was written through the same mirror. The likely explanation for the black screen is that the Vita's PSP emulator does not handle this mirror the same way (not verified).
 
-The fix changes one instruction at offset `0x55A74` of the executable, moving the buffer to `0x04154000`:
+The fix changes one instruction at offset `0x55A74` of the executable, moving the buffer to `0x04154000`, an ordinary (linear) VRAM address:
 
 ```
 sll  v0,v0,2     ->     addu v0,zr,zr
@@ -103,6 +107,8 @@ Reports are welcome, especially for the English translation. Please open an issu
 | 繁體中文版 | ✅ 實機過場顯示正常 |
 | 英文版 | ❔ **未測試。** 只要漢化／英化沒有改到影片程式，理論上適用 |
 
+在 Adrenaline 8.1.0 上以日版測試：未修補時過場仍黑屏，修補後顯示正常。
+
 > 本補丁只處理過場黑屏，不宣稱能解決遊戲中的閃爍或 GePatch 的破圖。
 
 ### 使用前
@@ -134,9 +140,9 @@ powershell -ExecutionPolicy Bypass -File .\tm4_fmvfix.ps1 -Source "原版.iso" -
 
 ### 技術說明
 
-遊戲把影片緩衝區放在 `0x04374000`，位於 `0x04200000` 起的 VRAM 鏡像區。PSP 實機透過鏡像讀寫時會重排資料。推測黑屏是因為 Vita 的 PSP 模擬器沒有用相同方式處理（尚未證實）。
+遊戲把影片緩衝區放在 `0x04374000`。這個位址位於 `0x04200000` 起的 VRAM 鏡像區，硬體在存取時會按深度緩衝的排列方式重排資料。PSP 實機透過同一鏡像寫入再讀回，資料是完整的。推測黑屏是因為 Vita 的 PSP 模擬器沒有用相同方式處理這個鏡像（尚未證實）。
 
-修正方式是改掉主程式位移 `0x55A74` 的一個指令，讓緩衝區位於 `0x04154000`：
+修正方式是改掉主程式位移 `0x55A74` 的一個指令，讓緩衝區改放在一般（線性排列）的 VRAM 位址 `0x04154000`：
 
 ```
 sll  v0,v0,2     ->     addu v0,zr,zr

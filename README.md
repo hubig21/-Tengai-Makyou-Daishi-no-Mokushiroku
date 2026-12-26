@@ -61,7 +61,7 @@ There is no PPF for the Japanese version, because it would have to contain the g
 
 ### Technical details
 
-The game calculates the address of its video buffer with a pointer arithmetic error: an offset of `0x88000` is scaled by 4. The result, `0x04374000`, is outside the 2 MB VRAM range (`0x04000000`–`0x041FFFFF`). The likely explanation is that real PSP hardware and PPSSPP tolerate this, while the Vita's PSP emulator does not.
+The game places its movie buffer at `0x04374000`, inside the swizzled VRAM mirror that starts at `0x04200000`. Real PSP hardware reorders data accessed through this mirror. The likely explanation for the black screen is that the Vita's PSP emulator does not handle this the same way (not verified).
 
 The fix changes one instruction at offset `0x55A74` of the executable, moving the buffer to `0x04154000`:
 
@@ -134,7 +134,7 @@ powershell -ExecutionPolicy Bypass -File .\tm4_fmvfix.ps1 -Source "原版.iso" -
 
 ### 技術說明
 
-遊戲計算影片緩衝區位址時有指標運算錯誤：偏移量 `0x88000` 被多乘了 4。算出的 `0x04374000` 超出 2 MB 的 VRAM 範圍（`0x04000000`–`0x041FFFFF`）。推測 PSP 實機和 PPSSPP 容許這個寫法，而 Vita 的 PSP 模擬器不容許。
+遊戲把影片緩衝區放在 `0x04374000`，位於 `0x04200000` 起的 VRAM 鏡像區。PSP 實機透過鏡像讀寫時會重排資料。推測黑屏是因為 Vita 的 PSP 模擬器沒有用相同方式處理（尚未證實）。
 
 修正方式是改掉主程式位移 `0x55A74` 的一個指令，讓緩衝區位於 `0x04154000`：
 
